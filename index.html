@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goal Tracker - Entry</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; padding: 20px; background: #f4f4f9; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); width: 100%; max-width: 350px; }
+        #liveClock { text-align: center; color: #888; font-size: 0.85rem; margin-bottom: 10px; }
+        h2 { text-align: center; margin-top: 0; color: #333; font-size: 1.4rem; }
+        label { font-size: 0.8rem; font-weight: bold; color: #666; display: block; margin-top: 12px; }
+        input { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
+        .meal-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        button { width: 100%; padding: 12px; background: #333; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 15px; }
+        button:hover { background: #000; }
+        .nav-link { display: block; text-align: center; margin-top: 15px; color: #666; text-decoration: none; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div id="liveClock">00:00:00</div>
+        <h2>Log Daily Goals</h2>
+        <form id="goalForm">
+            <label>Date</label>
+            <input type="date" id="date" required>
+
+            <label>Calories (Brk / Lch / Dnr)</label>
+            <div class="meal-grid">
+                <input type="number" id="breakfast" placeholder="Brk" required>
+                <input type="number" id="lunch" placeholder="Lch" required>
+                <input type="number" id="dinner" placeholder="Dnr" required>
+            </div>
+
+            <label>Workout split</label>
+            <input type="text" id="workout" placeholder="Which muscle trained." required>
+
+            <label>Cardio (Minutes)</label>
+            <input type="number" id="duration" placeholder="e.g. 30" required>
+
+            <button type="submit">Save Entry</button>
+        </form>
+        <a href="view.html" class="nav-link">View History →</a>
+    </div>
+
+    <script>
+        function updateClock() {
+            document.getElementById('liveClock').innerText = new Date().toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        document.getElementById('goalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const b = parseInt(document.getElementById('breakfast').value) || 0;
+            const l = parseInt(document.getElementById('lunch').value) || 0;
+            const d = parseInt(document.getElementById('dinner').value) || 0;
+            
+            const entry = {
+                id: Date.now(),
+                date: document.getElementById('date').value,
+                breakfast: b, lunch: l, dinner: d,
+                totalCal: b + l + d,
+                workout: document.getElementById('workout').value,
+                duration: parseInt(document.getElementById('duration').value) || 0
+            };
+
+            const history = JSON.parse(localStorage.getItem('goalHistory')) || [];
+            history.push(entry);
+            localStorage.setItem('goalHistory', JSON.stringify(history));
+
+            alert('Saved!');
+            this.reset();
+        });
+    </script>
+</body>
+</html>
